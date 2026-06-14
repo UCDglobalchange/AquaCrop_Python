@@ -1,11 +1,14 @@
 import sys
 import pandas as pd
 import numpy as np
-import matplotlib.pyplot as plt
 import math
 import os
 from scipy.signal import detrend
 from scipy.stats import spearmanr
+import matplotlib.pyplot as plt
+import matplotlib.colors as colors
+from matplotlib import cm
+import geopandas as gpd
 
 Maize_Yield_Calibrated = pd.read_csv(f'County_Maize_Yield_Calibrated.csv', dtype = {'county_FIPS': str})
 Maize_Yield_Default = pd.read_csv(f'County_Maize_Yield_Default.csv', dtype = {'county_FIPS': str})
@@ -156,15 +159,10 @@ All_county_rmse_percent_df = pd.DataFrame(All_county_rmse_percent_df)
 
 
 
-import matplotlib.pyplot as plt
-import matplotlib.colors as colors
-from matplotlib import cm
-import geopandas as gpd
 
-# ──────────── 1) Read & preprocess county + state shapefiles ────────────
+# Step 1: Read and preprocess county shapefile; derive state boundaries from counties.
 county_shp_path     = '/group/moniergrp/shqwu/County_Shapefile_2025/tl_2025_us_county.shp'
 greatlake_shp_path  = '/group/moniergrp/shqwu/CORN_county/Aquacrop_simulation_data/GreatLakes_shapefile/GL250325_lam.shp'
-state_shp_path      = '/group/moniergrp/shqwu/CORN_county/US_state_shapefile/cb_2018_us_state_500k.shp'
 
 gdf_county = gpd.read_file(county_shp_path)
 GL_shp     = gpd.read_file(greatlake_shp_path).to_crs(gdf_county.crs)
@@ -174,9 +172,9 @@ gdf_county['geometry'] = gdf_county.geometry.map(lambda g: g.difference(lake_uni
 
 # drop AK, HI, PR, etc.
 exclude_fips     = ['02','15','60','66','69','72','78']
-gdf_state        = gpd.read_file(state_shp_path).to_crs(gdf_county.crs)
-continental_state= gdf_state[~gdf_state.STATEFP.isin(exclude_fips)]
-continental_gdf  = gdf_county[~gdf_county.STATEFP.isin(exclude_fips)]
+continental_gdf  = gdf_county[~gdf_county.STATEFP.isin(exclude_fips)].copy()
+# Derive state boundaries from the county layer so state and national outlines share the same geometry.
+continental_state = continental_gdf.dissolve(by='STATEFP', as_index=False)
 
 # ──────────── 2) Merge all your metric DataFrames ────────────
 # (you already have: All_county_bias_percent_df, All_county_std_ratio_df, All_county_rmse_percent_df, All_county_cor_df)
@@ -254,5 +252,5 @@ for i, (cbar_label, df, cmap_name, vmin, vmax) in enumerate(rows):
     cbar.set_label(cbar_label, fontsize=16)
     cbar.ax.tick_params(labelsize=12)
 plt.savefig('All_county_evaluation_metrics_mobined.png',bbox_inches='tight', dpi=600)
-plt.savefig('All_county_evaluation_metrics_mobined.pdf',bbox_inches='tight', dpi=600)
 plt.show()
+
