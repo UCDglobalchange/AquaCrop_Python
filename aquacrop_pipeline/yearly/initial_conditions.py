@@ -1,0 +1,86 @@
+"""Yearly initial conditions and output array initialization."""
+
+import numpy as np
+
+
+def initialize_year_state_values(*, CCo, CCx):
+    """Initialize yearly state values before entering the daily loop."""
+    return {
+        "S_cor": 0,
+        "germination": False,
+        "crop_dead": False,
+        "crop_mature": False,
+        "No_More_Crop": False,
+        "Tr_pot_irri": 0,
+        "Delayed_GDDays": 0,
+        "DelayedDays": 0,
+        "CCxWithered": 0,
+        "SumEToStress": 0,
+        "SumWaBal_Tpot": 0,
+        "SumWaBal_Tact": 0,
+        "CC_dormant": 0.05,
+        "SumEToDelaySenescence": 50,
+        "DayLastCut": 0,
+        "CCo_Adjusted": CCo,
+        "TimeEarlySenescence": 0,
+        "EvapLimitON": False,
+        "EvapZmin": 0.15,
+        "EvapZmax": 0.3,
+        "Kex": 1.1,
+        "Evap_time_steps": 20,
+        "Wrel_evapZ_expand": 0.4,
+        "f_k_evp": 4,
+        "day_submerged": 0,
+        "aer_days": 0,
+        "age_days": 0,
+        "age_days_ns": 0,
+        "f_a_Tr": 1,
+        "TrColdStress": True,
+        "GDD_lo": 0,
+        "Days_aer_lag": 3,
+        "B": 0,
+        "B_NS": 0,
+        "Yield": 0,
+        "harvest_index": 0,
+        "harvest_index_adj": 0,
+        "Pre_Adj": False,
+        "f_post": 1,
+        "f_pre": 1,
+        "ScorAT1": 0,
+        "ScorAT2": 0,
+        "fpost_upp": 1,
+        "fpost_dwn": 1,
+    }
+
+
+def initialize_year_output_arrays(*, day_num_year, soil_compartments=12):
+    """Initialize yearly output arrays used by the daily AquaCrop loop."""
+    outputs = {
+        "CCiActual_sum": np.zeros(day_num_year),
+        "CC_NoWaterStress_sum": np.zeros(day_num_year),
+        "B_sum": np.zeros(day_num_year),
+        "HI_sum": np.zeros(day_num_year),
+        "Yield_sum": np.zeros(day_num_year),
+        "Zr_sum": np.zeros(day_num_year),
+        "Tr_sum": np.zeros(day_num_year),
+        "Compartment_WaterContent_sum": np.zeros((day_num_year, soil_compartments)),
+        "EvaP_sum": np.zeros(day_num_year),
+        "TimeEarlySenescence_sum": np.zeros(day_num_year),
+        "Tr_ratio_sum": np.zeros(day_num_year),
+        "Kctrx_sum": np.zeros(day_num_year),
+        "Wr_sum": np.zeros(day_num_year),
+        "CCxSFCD_sum": np.zeros(day_num_year),
+        "WS_sen_sum": np.zeros(day_num_year),
+        "day_tmp_sum": np.zeros(day_num_year),
+        "B_NS_sum": np.zeros(day_num_year),
+        "f_pre_sum": np.zeros(day_num_year),
+        "HImult_sum": np.zeros(day_num_year),
+        "CGCadj_sum": np.zeros(day_num_year),
+        "TrPot0_sum": np.zeros(day_num_year),
+        "Fluxout_sum": np.zeros((day_num_year, soil_compartments)),
+        "CCxWithered_sum": np.zeros(day_num_year),
+        "CCx_Adjusted_sum": np.zeros(day_num_year),
+        "DelayedDays_sum": np.zeros(day_num_year),
+        "DayLastCut_sum": np.zeros(day_num_year),
+    }
+    return outputs

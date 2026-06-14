@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# User-provided simulation inputs. Keep directory placeholders.
+INPUT/climate/*
+!INPUT/climate/.gitkeep
+INPUT/management/*
+!INPUT/management/.gitkeep
+INPUT/fertility/*
+!INPUT/fertility/.gitkeep
+INPUT/calibration/*
+!INPUT/calibration/.gitkeep
+INPUT/sensitivity/*
+!INPUT/sensitivity/.gitkeep
+
+# Keep official AquaCrop DATA files in version control.
+!INPUT/DATA/
+!INPUT/DATA/**
+
+# Generated outputs. Keep directory placeholders.
+OUTPUT/*
+!OUTPUT/calibration/
+!OUTPUT/sensitivity/
+!OUTPUT/calibration/.gitkeep
+!OUTPUT/sensitivity/.gitkeep

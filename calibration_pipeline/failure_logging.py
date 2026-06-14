@@ -1,0 +1,32 @@
+"""Failure logging helpers for calibration runs."""
+
+import json
+import os
+import time
+import traceback
+from pathlib import Path
+
+
+def append_failure_log(path, *, parameter_vector, error):
+    """Append one calibration failure record as JSONL."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    record = {
+        "time": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "rank": _mpi_rank(),
+        "x": [float(value) for value in parameter_vector],
+        "error": str(error),
+        "traceback": traceback.format_exc(),
+    }
+    with path.open("a", encoding="utf-8") as file:
+        file.write(json.dumps(record) + "\n")
+        file.flush()
+        os.fsync(file.fileno())
+
+
+def _mpi_rank():
+    try:
+        from mpi4py import MPI
+    except Exception:
+        return 0
+    return MPI.COMM_WORLD.Get_rank()
