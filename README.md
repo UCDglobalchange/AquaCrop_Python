@@ -9,6 +9,10 @@ The calibration pipeline calls the AquaCrop-only simulation tool and changes
 candidate crop parameter sets during optimization. Calibration does not modify
 the default AquaCrop-only pipeline or the original `.CRO` parameter file.
 
+The sensitivity-analysis pipeline also calls the AquaCrop-only simulation tool.
+It can generate Sobol/Saltelli parameter samples and evaluate those samples with
+Slurm array jobs.
+
 ## Tested Environment
 
 The pipeline has been tested on the following HPC Python environment:
@@ -23,7 +27,9 @@ The pipeline has been tested on the following HPC Python environment:
 | matplotlib | 3.10.1 |
 
 `spotpy` is required only for calibration. `mpi4py` is required only for MPI
-parallel calibration. `matplotlib` is used to create calibration plots.
+parallel calibration. `matplotlib` is used to create calibration and
+sensitivity-analysis plots. `SALib` is required for Sobol sensitivity-analysis
+sample generation and analysis.
 
 ## Repository Structure
 
@@ -31,12 +37,15 @@ parallel calibration. `matplotlib` is used to create calibration plots.
 AC_github/
   aquacrop_pipeline/        # AquaCrop-only simulation modules
   calibration_pipeline/     # SpotPy/SCE-UA calibration extension
+  sensitivity_pipeline/     # Sobol sensitivity-analysis extension
   config/                   # User-editable simulation and calibration configs
   docs/                     # More detailed documentation
   INPUT/                    # User input files
   OUTPUT/                   # Simulation and calibration outputs
   run_single_location.py    # Example AquaCrop-only simulation runner
   run_calibration.py        # Calibration runner
+  run_sensitivity.py        # Sobol sensitivity-analysis runner
+  submit_SA.sh              # Slurm array template for sensitivity analysis
 ```
 
 Run scripts from the project root:
@@ -49,11 +58,16 @@ cd /path/to/AC_github
 
 Prepare inputs under `INPUT/`:
 
+Official AquaCrop input files are already provided under `INPUT/DATA/`, so
+users do not need to add those files again. If users want to use customized
+AquaCrop inputs, such as a custom `.CRO`, `.CO2`, or `.SOL` file, place them in
+`INPUT/DATA/` and update the corresponding config setting.
+
 ```text
 INPUT/
   DATA/
     {CROP_FILE_NAME}
-    RCP4-5.CO2
+    {CO2_FILE_NAME}
     *.SOL
   climate/
     {location_index}_tmmn.npy
@@ -70,6 +84,9 @@ INPUT/
     AquaCrop_Par_list.csv
     calibration_locations.csv
     observed_yield.csv
+  sensitivity/
+    AquaCrop_SA_Par_list.csv
+    sensitivity_locations.csv
 ```
 
 Some files are optional depending on model settings:
@@ -80,6 +97,7 @@ Some files are optional depending on model settings:
 | `INPUT/management/irrigation_methods.csv` | `MANAGEMENT_CONFIG["irrigation_method"] = None`. |
 | `INPUT/fertility/df_Fert_US.csv` | Fertility stress is enabled and no explicit fertilizer rate is provided. |
 | `INPUT/calibration/*` | Calibration is run. |
+| `INPUT/sensitivity/*` | Sobol sensitivity analysis is run. |
 
 ## Crop Parameter File
 
@@ -105,6 +123,49 @@ CROP_FILE_NAME = "WheatGDD.CRO"
 The pipeline does not infer crop calendar or management settings from the crop
 file. Users should provide crop-appropriate planting dates, harvest dates,
 irrigation settings, fertility settings, and climate/soil inputs.
+
+## CO2 Input
+
+The atmospheric CO2 file is selected in the relevant config file:
+
+```python
+CO2_FILE_NAME = "RCP4-5.CO2"
+```
+
+Place the selected file under `INPUT/DATA/`. The AquaCrop DATA folder bundled
+with this project includes these CO2 files:
+
+| File | Years Covered In File | Description |
+| --- | --- | --- |
+| `GlobalAverage.CO2` | 1980-2007 | Global average marine boundary layer observations |
+| `IPCC-BERN_A1B.CO2` | 1959-2100 | Mauna Loa observations and IPCC A1B projection |
+| `RCP2-6.CO2` | 1902-2100 | IPCC RCP 2.6 |
+| `RCP4-5.CO2` | 1902-2100 | IPCC RCP 4.5 |
+| `RCP6-0.CO2` | 1902-2100 | IPCC RCP 6.0 |
+| `RCP8-5.CO2` | 1902-2100 | IPCC RCP 8.5 |
+| `SSP1_1.9.CO2` | 1902-2100 | SSP1-1.9 |
+| `SSP1_2.6.CO2` | 1902-2100 | SSP1-2.6 |
+| `SSP2_4.5.CO2` | 1902-2100 | SSP2-4.5 |
+| `SSP3_7.0.CO2` | 1902-2100 | SSP3-7.0 |
+| `SSP5_8.5.CO2` | 1902-2100 | SSP5-8.5 |
+
+Users can provide their own `.CO2` file. The required format is three header
+lines followed by two whitespace-separated columns:
+
+```text
+Any descriptive title
+Year     CO2 (ppm by volume)
+============================
+2000  369.40
+2001  371.07
+2002  373.17
+```
+
+The pipeline reads CO2 by exact simulation year. The selected file must contain
+one row for every simulated year; otherwise the run raises a missing CO2 value
+error. Some AquaCrop-provided future scenario files use wider intervals in the
+future portion, so check that the years needed by a future simulation are
+present.
 
 ## Climate Inputs
 
@@ -132,6 +193,19 @@ INPUT/climate/56003_pet.npy
 | `tmmx` | Daily maximum temperature |
 | `pr` | Daily precipitation |
 | `pet` | Daily reference evapotranspiration |
+
+Each climate file should be a two-dimensional array with rows ordered by year
+and columns ordered by day of year. Set the first year represented by row 0 in
+the relevant config file:
+
+```python
+CLIMATE_START_YEAR = 1979
+```
+
+Climate arrays must be continuous. If `START_YEAR = 2000` and
+`CLIMATE_START_YEAR = 1979`, the model reads row `2000 - 1979` for year 2000.
+The arrays must extend through at least `END_YEAR + 1` because GDD calculation
+uses the next year's temperature data.
 
 ## Soil Input
 
@@ -280,6 +354,14 @@ Calibration settings are defined in:
 config/aquacrop_calibration_config.py
 ```
 
+Simulation inputs used by calibration, including crop file, CO2 file, climate
+start year, soil/calendar paths, irrigation, and fertility settings, are still
+defined only in:
+
+```text
+config/aquacrop_input_config.py
+```
+
 Calibration input files are placed under:
 
 ```text
@@ -336,6 +418,86 @@ Run with MPI when `spotpy` and `mpi4py` are available:
 python run_calibration.py --repetitions 15000 --ngs 50 --parallel mpi
 ```
 
+In these commands, `--repetitions 15000` is the maximum number of SCE-UA
+candidate parameter sets/model evaluations, and `--ngs 50` is the number of
+SCE-UA complexes used for the global search. Users can change both values:
+larger values usually improve search coverage but increase runtime, especially
+because each candidate parameter set calls the AquaCrop simulation pipeline.
+
+## Run Sobol Sensitivity Analysis
+
+Sensitivity settings are defined in:
+
+```text
+config/aquacrop_sensitivity_config.py
+```
+
+Simulation inputs used by sensitivity analysis are still defined only in:
+
+```text
+config/aquacrop_input_config.py
+```
+
+Sensitivity input files are placed under:
+
+```text
+INPUT/sensitivity/
+```
+
+Required files:
+
+```text
+INPUT/sensitivity/AquaCrop_SA_Par_list.csv
+INPUT/sensitivity/sensitivity_locations.csv
+```
+
+`AquaCrop_SA_Par_list.csv` uses the same parameter range rules as calibration:
+
+```text
+Par,crop_para_index,default,range,lo_bound,up_bound,abs_lo_bound,abs_up_bound
+```
+
+Generate Sobol/Saltelli samples:
+
+```bash
+python run_sensitivity.py generate
+```
+
+This writes:
+
+```text
+OUTPUT/sensitivity/SA_{SA_Job_Name}_Par_Sample.npy
+```
+
+The command prints the recommended Slurm array range. Edit `submit_SA.sh`, set
+`#SBATCH --array=1-N`, update the project path, and submit:
+
+```bash
+sbatch submit_SA.sh
+```
+
+Each Slurm array task evaluates one chunk:
+
+```bash
+python -u run_sensitivity.py evaluate --trial-id "${SLURM_ARRAY_TASK_ID}"
+```
+
+After all array jobs finish, merge outputs:
+
+```bash
+python run_sensitivity.py merge
+```
+
+Then calculate Sobol sensitivity indices:
+
+```bash
+python run_sensitivity.py analyze
+```
+
+The analysis command checks trial output completeness before calculating
+indices. If merged outputs already exist, it uses them directly; otherwise, it
+merges trial outputs first.
+
 ## Outputs
 
 AquaCrop-only simulation output:
@@ -347,13 +509,29 @@ OUTPUT/Final_yield.csv
 Calibration outputs:
 
 ```text
-OUTPUT/{SPOTPY_DBNAME}.csv
-OUTPUT/{SPOTPY_DBNAME}_objective_trace.png
-OUTPUT/{SPOTPY_DBNAME}_best_simulation.png
-OUTPUT/calibration_failures.jsonl
+OUTPUT/calibration/{Calibration_Job_Name}.csv
+OUTPUT/calibration/{Calibration_Job_Name}_objective_trace.png
+OUTPUT/calibration/{Calibration_Job_Name}_best_simulation.png
+OUTPUT/calibration/calibration_failures.jsonl
 ```
 
-`SPOTPY_DBNAME` is defined in:
+Sensitivity-analysis outputs:
+
+```text
+OUTPUT/sensitivity/SA_{SA_Job_Name}_Par_Sample.npy
+OUTPUT/sensitivity/SA_{SA_Job_Name}_trial_{trial_id}_outputs.npz
+OUTPUT/sensitivity/SA_{SA_Job_Name}_trial_{trial_id}_partial.pkl
+OUTPUT/sensitivity/SA_{SA_Job_Name}_trial_{trial_id}_errors.jsonl
+OUTPUT/sensitivity/SA_{SA_Job_Name}_All_Outputs.npz
+OUTPUT/sensitivity/SA_{SA_Job_Name}_All_Outputs.csv
+OUTPUT/sensitivity/SA_{SA_Job_Name}_Sobol_Indices.csv
+OUTPUT/sensitivity/SA_{SA_Job_Name}_Sobol_S1_ST.png
+```
+
+`trial_id` is zero-padded to three digits in the actual file names, such as
+`001`, `002`, and `003`.
+
+`Calibration_Job_Name` is defined in:
 
 ```text
 config/aquacrop_calibration_config.py
@@ -370,4 +548,4 @@ More detailed documentation is available in:
 | `docs/run_simulation.md` | Short single-location simulation instructions |
 | `docs/run_calibration.md` | Calibration runner instructions |
 | `docs/calibration_logic.md` | Calibration design and implementation notes |
-
+| `docs/run_sensitivity.md` | Sobol sensitivity-analysis instructions |
