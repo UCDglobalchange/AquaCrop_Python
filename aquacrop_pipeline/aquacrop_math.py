@@ -82,7 +82,7 @@ def gravel_mass_to_vol(Por_percent, GravelMass_percent):
     return Gravel_vol
 
 
-def root_zone_WC(Z_profile, Zr, Compartment_WaterContent, Soil_zTop, RootMin, Aer, GravelMass_percent=0):
+def root_zone_WC(Z_profile, Zr, Compartment_WaterContent, Soil_zTop, RootMin, AnaeroPoint, GravelMass_percent=0):
     rootdepth = np.maximum(Zr, RootMin)
     comp_sto = np.argwhere(np.array(Z_profile.dzsum) >= rootdepth).flatten()[0]
 
@@ -109,7 +109,7 @@ def root_zone_WC(Z_profile, Zr, Compartment_WaterContent, Soil_zTop, RootMin, Ae
         RootZoneWC_FC = RootZoneWC_FC + factor * 1000 * Z_profile.th_FC[ii] * Z_profile.dz[ii] * (1 - Gravel_vol / 100)
         WrWP = WrWP + factor * 1000 * Z_profile.th_WP[ii] * Z_profile.dz[ii] * (1 - Gravel_vol / 100)
         WrDry = WrDry + factor * 1000 * Z_profile.th_dry[ii] * Z_profile.dz[ii] * (1 - Gravel_vol / 100)
-        WrAer = WrAer + factor * 1000 * (Z_profile.th_SAT[ii] - (Aer / 100)) * Z_profile.dz[ii] * (1 - Gravel_vol / 100)
+        WrAer = WrAer + factor * 1000 * (Z_profile.th_SAT[ii] - (AnaeroPoint / 100)) * Z_profile.dz[ii] * (1 - Gravel_vol / 100)
     if RootZoneWC_Actual < 0:
         RootZoneWC_Actual = 0
 

@@ -303,15 +303,15 @@ def determine_parameter_cr(z_profile):
     return Soil_CRa, Soil_CRb
 
 
-def calculate_sx_top_bottom(sx_top_q, sx_bot_q):
+def calculate_sx_top_bottom(SmaxTopQuarter, SmaxBotQuarter):
     """Calculate SxTop and SxBot from AquaCrop root extraction parameters."""
-    v1 = sx_top_q
-    v2 = sx_bot_q
+    v1 = SmaxTopQuarter
+    v2 = SmaxBotQuarter
     if np.abs(v1 - v2) < 1e-12:
         return v1, v2
-    if sx_top_q < sx_bot_q:
-        v1 = sx_bot_q
-        v2 = sx_top_q
+    if SmaxTopQuarter < SmaxBotQuarter:
+        v1 = SmaxBotQuarter
+        v2 = SmaxTopQuarter
     x = 3 * v2 / (v1 - v2)
     if x < 0.5:
         v11 = (4 / 3.5) * v1
@@ -319,7 +319,7 @@ def calculate_sx_top_bottom(sx_top_q, sx_bot_q):
     else:
         v11 = (x + 3.5) * v1 / (x + 3)
         v22 = (x - 0.5) * v2 / x
-    if sx_top_q > sx_bot_q:
+    if SmaxTopQuarter > SmaxBotQuarter:
         return v11, v22
     return v22, v11
 
@@ -331,7 +331,7 @@ def prepare_soil_profile(
     silt_perc,
     soil_depth_bounds=None,
     RootMax,
-    sx_bot_q,
+    SmaxBotQuarter,
     crop_para,
     input_paths: AquaCropInputPaths,
     sol_cache=None,
@@ -389,7 +389,7 @@ def prepare_soil_profile(
     z_profile["Layer"] = layer_list
     soil_top_layer = 0.1 if z_profile.dz[0] < 0.1 else z_profile.dz[0]
     soil_n_layer = np.unique(z_profile.Layer).shape[0]
-    sx_top, sx_bot = calculate_sx_top_bottom(crop_para[38], sx_bot_q)
+    sx_top, sx_bot = calculate_sx_top_bottom(crop_para[38], SmaxBotQuarter)
     Soil_CRa, Soil_CRb = determine_parameter_cr(z_profile)
 
     return {

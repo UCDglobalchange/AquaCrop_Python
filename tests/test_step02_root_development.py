@@ -59,7 +59,7 @@ class Step02RootDevelopmentTest(unittest.TestCase):
                 "half_GDDays_ToEmergence": 5.0,
                 "GDDays_ToMaxRooting": 100.0,
                 "RootMax": 1.0,
-                "n_root": 2.0,
+                "RootShape": 2.0,
                 "Z_profile": soil_profile(),
                 "Soil_nLayer": 1,
                 "fshape_root_ws": -6.0,

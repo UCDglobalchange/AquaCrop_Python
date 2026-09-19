@@ -32,10 +32,10 @@ def prepare_crop_parameters_from_cro(crop_para):
         "P_up_Pollination": crop_para[17],
         "CropTcold": crop_para[25],
         "CropTheat": crop_para[26],
-        "GDD_up": crop_para[27],
+        "GDtranspLow": crop_para[27],
         "KcTop": crop_para[33],
         "RootMax": crop_para[36],
-        "SxBotQ": crop_para[39],
+        "SmaxBotQuarter": crop_para[39],
         "CCEffectEvapLate": crop_para[40],
         "PlantingDens": crop_para[43],
         "CCx": crop_para[48],
@@ -51,7 +51,7 @@ def prepare_crop_parameters_from_cro(crop_para):
         "CGC": crop_para[73],
         "CDC": crop_para[74],
         "GDDays_YieldFormation": crop_para[75],
-        "TempRange": 5,
+        "PollinationTempRange": 5,
     }
     parameters["P_up_Expansion_delta"] = parameters["P_up_Expansion"] / max(parameters["P_low_Expansion"], 1e-12)
     return _cap_growth_durations(parameters)

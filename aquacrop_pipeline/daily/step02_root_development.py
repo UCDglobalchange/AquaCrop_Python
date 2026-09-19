@@ -32,7 +32,7 @@ def run(state, context, outputs=None):
         zr_pot_pre = params["RootMax"]
     else:
         power_root_expansion = np.exp(
-            (10 / params["n_root"])
+            (10 / params["RootShape"])
             * np.log((tadj_previous - params["half_GDDays_ToEmergence"]) / (params["GDDays_ToMaxRooting"] - params["half_GDDays_ToEmergence"]))
         )
         zr_pot_pre = zini + (params["RootMax"] - zini) * power_root_expansion
@@ -45,7 +45,7 @@ def run(state, context, outputs=None):
         zr_pot = params["RootMax"]
     else:
         power_root_expansion = np.exp(
-            (10 / params["n_root"])
+            (10 / params["RootShape"])
             * np.log((tadj - params["half_GDDays_ToEmergence"]) / (params["GDDays_ToMaxRooting"] - params["half_GDDays_ToEmergence"]))
         )
         zr_pot = zini + (params["RootMax"] - zini) * power_root_expansion

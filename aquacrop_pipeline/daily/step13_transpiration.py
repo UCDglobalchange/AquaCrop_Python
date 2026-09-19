@@ -29,7 +29,7 @@ def run(state, context, outputs=None):
         DaysToMaxCanopy = params["DaysToMaxCanopy"]
         age_days_ns = values.get("age_days_ns", 0)
         KcTop = params["KcTop"]
-        f_age = params["f_age"]
+        KcDecline = params["KcDecline"]
         CC_NoWaterStress = values["CC_NoWaterStress"]
         CO2i = params["CO2i"]
         CO2Ref = params["CO2Ref"]
@@ -42,7 +42,7 @@ def run(state, context, outputs=None):
         CC_Adjusted = values["CC_Adjusted"]
         CCiActual = values["CCiActual"]
         TrColdStress = params["TrColdStress"]
-        GDD_up = params["GDD_up"]
+        GDtranspLow = params["GDtranspLow"]
         GDD_lo = params["GDD_lo"]
         Calculate_KsCold = params["Calculate_KsCold"]
         roundc = params["roundc"]
@@ -56,7 +56,7 @@ def run(state, context, outputs=None):
         Compartment_WaterContent = values["Compartment_WaterContent"]
         Soil_top_layer = params["Soil_top_layer"]
         RootMin = params["RootMin"]
-        Aer = params["Aer"]
+        AnaeroPoint = params["AnaeroPoint"]
         water_stress = params["water_stress"]
         crop_p_up = params["crop_p_up"]
         crop_p_lo = params["crop_p_lo"]
@@ -83,7 +83,7 @@ def run(state, context, outputs=None):
         if tAdj > DaysToMaxCanopy:
             age_days_ns = tAdj - DaysToMaxCanopy
         if age_days_ns > 5:
-            Kctrx_NS = KcTop - ((age_days_ns - 5) * (f_age / 100)) * CC_NoWaterStress
+            Kctrx_NS = KcTop - ((age_days_ns - 5) * (KcDecline / 100)) * CC_NoWaterStress
         else:
             Kctrx_NS = KcTop
         if CO2i > CO2Ref:
@@ -95,7 +95,7 @@ def run(state, context, outputs=None):
 
         tAdj = calculate_DAP(DAP, GDD[DAP], GDD_daily, GDD, DelayedDays)
         if tAdj - DayLastCut > DaysToMaxCanopy + 5:
-            Kctrx = KcTop - (tAdj - DayLastCut - (DaysToMaxCanopy + 5)) * (f_age / 100) * CCxWithered
+            Kctrx = KcTop - (tAdj - DayLastCut - (DaysToMaxCanopy + 5)) * (KcDecline / 100) * CCxWithered
         else:
             Kctrx = KcTop
         if CO2i > CO2Ref:
@@ -109,12 +109,12 @@ def run(state, context, outputs=None):
         if TrColdStress == False:
             KsCold = 1
         elif TrColdStress == True:
-            if GDD_today >= GDD_up:
+            if GDD_today >= GDtranspLow:
                 KsCold = 1
             elif GDD_today <= GDD_lo:
                 KsCold = 0
             else:
-                KsCold = Calculate_KsCold(GDD_lo, GDD_up, GDD_today)
+                KsCold = Calculate_KsCold(GDD_lo, GDtranspLow, GDD_today)
         TrPot0 = TrPot0 * KsCold
         TrPot_NS = TrPot_NS * KsCold
         out["TrPot0_sum"][day - 1] = TrPot0
@@ -161,7 +161,7 @@ def run(state, context, outputs=None):
                     RootZoneWC_Actual_Ztop,
                     RootZoneWC_FC_Ztop,
                     RootZoneWC_WP_Ztop,
-                ) = root_zone_WC(Z_profile, Zr, Compartment_WaterContent, Soil_top_layer, RootMin, Aer)
+                ) = root_zone_WC(Z_profile, Zr, Compartment_WaterContent, Soil_top_layer, RootMin, AnaeroPoint)
                 if (thRZ_root_Deple_Rz_tmp / thRZ_taw_Rz_tmp) <= (thRZ_root_Deple_Zt_tmp / thRZ_taw_Zt_tmp):
                     root_zone_depletion = thRZ_root_Deple_Rz_tmp
                     taw_tmp = thRZ_taw_Rz_tmp
@@ -240,14 +240,14 @@ def run(state, context, outputs=None):
                         KsComp = 0
                     if day_submerged >= Days_aer_lag:
                         AerComp = 0
-                    elif Compartment_WaterContent[comp] > (Z_profile.th_SAT[comp] - (Aer / 100)):
+                    elif Compartment_WaterContent[comp] > (Z_profile.th_SAT[comp] - (AnaeroPoint / 100)):
                         aer_days_comp[comp] = aer_days_comp[comp] + 1
                         if aer_days_comp[comp] >= Days_aer_lag:
                             aer_days_comp[comp] = Days_aer_lag
                             fAer = 0
                         else:
                             fAer = 1
-                        AerComp = (Z_profile.th_SAT[comp] - Compartment_WaterContent[comp]) / (Z_profile.th_SAT[comp] - (Z_profile.th_SAT[comp] - (Aer / 100)))
+                        AerComp = (Z_profile.th_SAT[comp] - Compartment_WaterContent[comp]) / (Z_profile.th_SAT[comp] - (Z_profile.th_SAT[comp] - (AnaeroPoint / 100)))
                         if AerComp < 0:
                             AerComp = 0
                         AerComp = (fAer + (aer_days_comp[comp] - 1) * AerComp) / (fAer + aer_days_comp[comp] - 1)
@@ -277,7 +277,7 @@ def run(state, context, outputs=None):
 
                 if IrrMethod == 4 and TrPot > 0:
                     IrrNet = 0
-                    _, thRZ_root_Deple_Zt_tmp, thRZ_root_Deple_Rz_tmp, thRZ_taw_Zt_tmp, thRZ_taw_Rz_tmp, thRZ_Act_tmp, thRZ_S_tmp, thRZ_FC_tmp, thRZ_WP_tmp, thRZ_Dry_tmp, thRZ_Aer_tmp, _, _, _, _, _ = root_zone_WC(Z_profile, Zr, Compartment_WaterContent, Soil_top_layer, RootMin, Aer)
+                    _, thRZ_root_Deple_Zt_tmp, thRZ_root_Deple_Rz_tmp, thRZ_taw_Zt_tmp, thRZ_taw_Rz_tmp, thRZ_Act_tmp, thRZ_S_tmp, thRZ_FC_tmp, thRZ_WP_tmp, thRZ_Dry_tmp, thRZ_Aer_tmp, _, _, _, _, _ = root_zone_WC(Z_profile, Zr, Compartment_WaterContent, Soil_top_layer, RootMin, AnaeroPoint)
                     Depletion = thRZ_root_Deple_Rz_tmp
                     Taw = thRZ_taw_Rz_tmp
                     thCrit = thRZ_FC_tmp - ((NetIrrSMT / 100) * crop_p_up[1] * (thRZ_FC_tmp - thRZ_WP_tmp))

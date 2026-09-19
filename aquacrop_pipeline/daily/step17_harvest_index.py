@@ -47,7 +47,7 @@ def run(state, context, outputs=None):
             values["Compartment_WaterContent"],
             params["Soil_top_layer"],
             params["RootMin"],
-            params["Aer"],
+            params["AnaeroPoint"],
         )
         if (root_zone_depletion_rz / taw_rz) <= (root_zone_depletion_zt / taw_zt):
             root_zone_depletion = root_zone_depletion_rz
@@ -71,10 +71,10 @@ def run(state, context, outputs=None):
         )[0]
         ks_pol = ks[3]
         kst_pol_c = params["temperature_stress"](
-            params["CropTcold"] - params["TempRange"], params["CropTcold"], temp_min
+            params["CropTcold"] - params["PollinationTempRange"], params["CropTcold"], temp_min
         )
         kst_pol_h = params["temperature_stress"](
-            params["CropTheat"] + params["TempRange"], params["CropTheat"], temp_max
+            params["CropTheat"] + params["PollinationTempRange"], params["CropTheat"], temp_max
         )
         hit = values["DAP"] + 1 - values["DelayedDays"] - params["DaysToFlowering"] - 1
         if values["YieldForm"] == True and hit > 0:

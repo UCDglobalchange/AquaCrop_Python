@@ -52,7 +52,7 @@ class Step06IrrigationTest(unittest.TestCase):
                 "Z_profile": object(),
                 "Soil_top_layer": 0.1,
                 "RootMin": 0.1,
-                "Aer": 5.0,
+                "AnaeroPoint": 5.0,
                 "Precp": np.array([0, 0, 0, 0, 0, 3.0]),
                 "day": 6,
                 "growth_stage": lambda *args: 2,

@@ -38,7 +38,7 @@ def run(state, context, outputs):
         values["Compartment_WaterContent"],
         params["Soil_top_layer"],
         params["RootMin"],
-        params["Aer"],
+        params["AnaeroPoint"],
     )
 
     values["IrrNet"] = values["IrrNet"] + values["PreIrr_amount"]

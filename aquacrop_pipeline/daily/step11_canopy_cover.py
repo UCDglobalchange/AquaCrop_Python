@@ -32,7 +32,7 @@ def run(state, context, outputs=None):
         Compartment_WaterContent = values["Compartment_WaterContent"]
         Soil_top_layer = params["Soil_top_layer"]
         RootMin = params["RootMin"]
-        Aer = params["Aer"]
+        AnaeroPoint = params["AnaeroPoint"]
         root_zone_WC = params["root_zone_WC"]
         water_stress = params["water_stress"]
         crop_p_up = params["crop_p_up"]
@@ -78,7 +78,7 @@ def run(state, context, outputs=None):
             Compartment_WaterContent,
             Soil_top_layer,
             RootMin,
-            Aer,
+            AnaeroPoint,
         )
         if (root_zone_depletion_Rz / taw_Rz) <= (root_zone_depletion_Zt / taw_Zt):
             root_zone_depletion = root_zone_depletion_Rz

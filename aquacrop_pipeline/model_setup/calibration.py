@@ -12,15 +12,15 @@ CALIBRATED_CROP_PARAMETER_NAMES = [
     "CGC",
     "CDC",
     "RootMax",
-    "SxBotQ",
+    "SmaxBotQuarter",
     "KcTop",
     "WP",
     "WPy",
     "HIo",
-    "GDD_up",
+    "GDtranspLow",
     "P_up_Senescence",
     "CropTheat",
-    "TempRange",
+    "PollinationTempRange",
 ]
 
 

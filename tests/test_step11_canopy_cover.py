@@ -63,7 +63,7 @@ class Step11CanopyCoverTest(unittest.TestCase):
                 "Z_profile": object(),
                 "Soil_top_layer": 0,
                 "RootMin": 0.1,
-                "Aer": 5.0,
+                "AnaeroPoint": 5.0,
                 "root_zone_WC": root_zone_wc,
                 "water_stress": water_stress,
                 "crop_p_up": np.array([0.2, 0.2, 0.2, 0.2]),

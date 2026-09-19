@@ -52,15 +52,15 @@ class ModelSetupCropParametersTest(unittest.TestCase):
         self.assertEqual(result["CGC"], 0.012)
         self.assertEqual(result["CDC"], 0.006)
         self.assertEqual(result["RootMax"], 1.6)
-        self.assertEqual(result["SxBotQ"], 0.45)
+        self.assertEqual(result["SmaxBotQuarter"], 0.45)
         self.assertEqual(result["KcTop"], 1.05)
         self.assertEqual(result["WP"], 33.0)
         self.assertEqual(result["WPy"], 70.0)
         self.assertEqual(result["HIo"], 0.48)
-        self.assertEqual(result["GDD_up"], 12.0)
+        self.assertEqual(result["GDtranspLow"], 12.0)
         self.assertEqual(result["P_up_Senescence"], 0.65)
         self.assertEqual(result["CropTheat"], 40.0)
-        self.assertEqual(result["TempRange"], 5)
+        self.assertEqual(result["PollinationTempRange"], 5)
         self.assertEqual(result["P_up_Expansion"], 0.55)
         self.assertEqual(result["P_low_Expansion"], 0.25)
         self.assertEqual(result["GDDays_ToEmergence"], 120.0)
@@ -77,6 +77,27 @@ class ModelSetupCropParametersTest(unittest.TestCase):
     def test_rejects_unknown_customized_parameter(self):
         with self.assertRaisesRegex(KeyError, "Unknown customized crop parameter"):
             apply_customized_crop_parameters({"CCx": 0.9}, {"not_a_parameter": 1.0})
+
+    def test_renamed_customizations_preserve_default_values_and_cro_array(self):
+        crop_para = np.zeros(80)
+        crop_para[27] = 12.0
+        crop_para[39] = 0.011
+        original = crop_para.copy()
+        defaults = prepare_crop_parameters_from_cro(crop_para)
+        customized = {
+            "GDtranspLow": 10.0,
+            "SmaxBotQuarter": 0.02,
+            "PollinationTempRange": 6.0,
+        }
+
+        result = apply_customized_crop_parameters(defaults, customized)
+
+        for name, value in customized.items():
+            self.assertEqual(result[name], value)
+        self.assertEqual(defaults["GDtranspLow"], 12.0)
+        self.assertEqual(defaults["SmaxBotQuarter"], 0.011)
+        self.assertEqual(defaults["PollinationTempRange"], 5)
+        np.testing.assert_array_equal(crop_para, original)
 
 
 if __name__ == "__main__":

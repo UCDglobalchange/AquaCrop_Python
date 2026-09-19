@@ -124,6 +124,30 @@ The pipeline does not infer crop calendar or management settings from the crop
 file. Users should provide crop-appropriate planting dates, harvest dates,
 irrigation settings, fertility settings, and climate/soil inputs.
 
+### Parameter Names
+
+The pipeline uses the following names consistently in its model interfaces.
+When preparing new calibration or sensitivity parameter tables, use the current
+names in `Par` and retain the corresponding `crop_para_index` and numeric bounds.
+This naming update does not change equations, units, defaults, or `.CRO` indices.
+
+| Previous Name | Current Name |
+| --- | --- |
+| `SxTopQ` | `SmaxTopQuarter` |
+| `SxBotQ` | `SmaxBotQuarter` |
+| `n_root` | `RootShape` |
+| `f_age` | `KcDecline` |
+| `GDD_up` | `GDtranspLow` |
+| `Aer` | `AnaeroPoint` |
+| `TempRange` | `PollinationTempRange` |
+
+`fExcess` is unchanged. `RootShape` retains the `.CRO` scale (for example, 13,
+not 1.3). `KcDecline` remains the daily decline parameter, not the cumulative
+decline parameter used in newer AquaCrop versions. `PollinationTempRange` is
+the pollination temperature-stress interval in degrees Celsius, with a default
+of 5; it is a program setting, not a `.CRO` entry. Historical result tables can
+retain their original column names; plotting labels can be mapped separately.
+
 ## CO2 Input
 
 The atmospheric CO2 file is selected in the relevant config file:

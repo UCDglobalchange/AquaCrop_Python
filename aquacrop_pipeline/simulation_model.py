@@ -107,15 +107,15 @@ def run_aquacrop_simulation(
     CGC = crop_parameters["CGC"]
     CDC = crop_parameters["CDC"]
     RootMax = crop_parameters["RootMax"]
-    SxBotQ = crop_parameters["SxBotQ"]
+    SmaxBotQuarter = crop_parameters["SmaxBotQuarter"]
     KcTop = crop_parameters["KcTop"]
     WP = crop_parameters["WP"]
     WPy = crop_parameters["WPy"]
     HIo = crop_parameters["HIo"]
-    GDD_up = crop_parameters["GDD_up"]
+    GDtranspLow = crop_parameters["GDtranspLow"]
     P_up_Senescence = crop_parameters["P_up_Senescence"]
     CropTheat = crop_parameters["CropTheat"]
-    TempRange = crop_parameters["TempRange"]
+    PollinationTempRange = crop_parameters["PollinationTempRange"]
     GDDays_ToEmergence = crop_parameters["GDDays_ToEmergence"]
     GDDLengthFlowering = crop_parameters["GDDLengthFlowering"]
     Tupper = crop_parameters["Tupper"]
@@ -209,7 +209,7 @@ def run_aquacrop_simulation(
     crop_p_lo = static_parameters["crop_p_lo"]
     KsShapeFactor_Pollination = static_parameters["KsShapeFactor_Pollination"]
     fshape_w = static_parameters["fshape_w"]
-    Aer = static_parameters["Aer"]
+    AnaeroPoint = static_parameters["AnaeroPoint"]
     TimeEarlySenescence = static_parameters["TimeEarlySenescence"]
     CCx_early_sen = static_parameters["CCx_early_sen"]
     Zr = static_parameters["Zr"]
@@ -219,7 +219,7 @@ def run_aquacrop_simulation(
     CCxWithered = static_parameters["CCxWithered"]
     CCx_w_ns = static_parameters["CCx_w_ns"]
     Tr_ratio = static_parameters["Tr_ratio"]
-    n_root = static_parameters["n_root"]
+    RootShape = static_parameters["RootShape"]
     fshape_root_ws = static_parameters["fshape_root_ws"]
     half_GDDays_ToEmergence = static_parameters["half_GDDays_ToEmergence"]
     RootMin = static_parameters["RootMin"]
@@ -239,7 +239,7 @@ def run_aquacrop_simulation(
     surface_storage = static_parameters["surface_storage"]
     CR_power_x = static_parameters["CR_power_x"]
     WC_Germ_Thr = static_parameters["WC_Germ_Thr"]
-    f_age = static_parameters["f_age"]
+    KcDecline = static_parameters["KcDecline"]
     crop_determinacy = static_parameters["crop_determinacy"]
     soil_profile = prepare_soil_profile(
         sand_perc=sand_perc,
@@ -247,7 +247,7 @@ def run_aquacrop_simulation(
         silt_perc=silt_perc,
         soil_depth_bounds=soil_depth_bounds,
         RootMax=RootMax,
-        sx_bot_q=SxBotQ,
+        SmaxBotQuarter=SmaxBotQuarter,
         crop_para=crop_para,
         input_paths=input_paths,
         sol_cache=sol_cache,
@@ -373,7 +373,7 @@ def run_aquacrop_simulation(
         CO2i = get_year_co2(co2_table, year, co2_file_name=co2_file_name or "CO2 table")
         f_a_Tr = year_state["f_a_Tr"] ## default at 1, can vary between 0.1 and 4
         TrColdStress = year_state["TrColdStress"] ## T or F for cold stress on Tr
-        # GDD_up supplied by calibration vector
+        # GDtranspLow supplied by calibration vector
         GDD_lo = year_state["GDD_lo"]
         Days_aer_lag = year_state["Days_aer_lag"] # number of days lag before aeration affect crop
         aer_days_comp = np.zeros(len(Z_profile.dz))
@@ -409,7 +409,7 @@ def run_aquacrop_simulation(
         Yield = year_state["Yield"]
         harvest_index = year_state["harvest_index"]
         harvest_index_adj = year_state["harvest_index_adj"]
-        #TempRange = 5
+        #PollinationTempRange = 5
         Pre_Adj = year_state["Pre_Adj"]
         f_post = year_state["f_post"]
         f_pre = year_state["f_pre"]

@@ -109,7 +109,7 @@ class DailyBridgeBuildersTest(unittest.TestCase):
             "half_GDDays_ToEmergence": 5.0,
             "GDDays_ToMaxRooting": 100.0,
             "RootMax": 1.0,
-            "n_root": 2.0,
+            "RootShape": 2.0,
             "Z_profile": SoilProfile(),
             "Soil_nLayer": 1,
             "fshape_root_ws": -6.0,
@@ -269,7 +269,7 @@ class DailyBridgeBuildersTest(unittest.TestCase):
             "Z_profile": object(),
             "Soil_top_layer": 0.1,
             "RootMin": 0.1,
-            "Aer": 5.0,
+            "AnaeroPoint": 5.0,
             "Precp": np.array([0, 0, 0, 0, 0, 3.0]),
             "growth_stage": lambda *args: 2,
             "GDD_Canopy10pct": 50.0,
@@ -846,7 +846,7 @@ class DailyBridgeBuildersTest(unittest.TestCase):
             "Zr": 0.5,
             "Soil_top_layer": 0.1,
             "RootMin": 0.1,
-            "Aer": 5.0,
+            "AnaeroPoint": 5.0,
             "crop_p_up": np.array([0.2, 0.3, 0.4, 0.5]),
             "crop_p_lo": np.array([1.0, 1.0, 1.0, 1.0]),
             "f_ETadj": 1.0,
@@ -857,7 +857,7 @@ class DailyBridgeBuildersTest(unittest.TestCase):
             "temperature_stress": lambda *args: 1.0,
             "CropTcold": 8.0,
             "CropTheat": 35.0,
-            "TempRange": 5.0,
+            "PollinationTempRange": 5.0,
             "DaysToFlowering": 50,
             "CropType": 2,
             "dHI_anthe": 0.0,
@@ -957,7 +957,7 @@ class DailyBridgeBuildersTest(unittest.TestCase):
             "Z_profile": object(),
             "Soil_top_layer": 0.1,
             "RootMin": 0.1,
-            "Aer": 5.0,
+            "AnaeroPoint": 5.0,
             "roundc": round,
         }
         outputs = DailyOutputs(
@@ -1044,7 +1044,7 @@ class DailyBridgeBuildersTest(unittest.TestCase):
             "Z_profile": object(),
             "Soil_top_layer": 0.1,
             "RootMin": 0.1,
-            "Aer": 5.0,
+            "AnaeroPoint": 5.0,
             "roundc": round,
         }
         outputs = DailyOutputs(

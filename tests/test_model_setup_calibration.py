@@ -18,15 +18,15 @@ class ModelSetupCalibrationTest(unittest.TestCase):
             "CGC",
             "CDC",
             "RootMax",
-            "SxBotQ",
+            "SmaxBotQuarter",
             "KcTop",
             "WP",
             "WPy",
             "HIo",
-            "GDD_up",
+            "GDtranspLow",
             "P_up_Senescence",
             "CropTheat",
-            "TempRange",
+            "PollinationTempRange",
         ]
         cal_specs = [{"par": name} for name in par_names]
         calibration_x = [900, 800, 500, 300, 8, 75000, 0.9, 0.012, 0.006, 1.6, 0.45, 1.05, 33, 70, 0.48, 12, 0.7, 35, 5]

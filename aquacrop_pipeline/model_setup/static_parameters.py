@@ -93,7 +93,7 @@ def prepare_static_model_parameters(
         "crop_p_lo": crop_p_lo,
         "KsShapeFactor_Pollination": KsShapeFactor_Pollination,
         "fshape_w": fshape_w,
-        "Aer": crop_para[18],
+        "AnaeroPoint": crop_para[18],
         "TimeEarlySenescence": 0,
         "CCx_early_sen": 0,
         "Zr": 0,
@@ -103,7 +103,7 @@ def prepare_static_model_parameters(
         "CCxWithered": 0,
         "CCx_w_ns": 0,
         "Tr_ratio": 1,
-        "n_root": crop_para[37],
+        "RootShape": crop_para[37],
         "fshape_root_ws": -6,
         "half_GDDays_ToEmergence": round(GDDays_ToEmergence / 2),
         "RootMin": RootMin,
@@ -127,7 +127,7 @@ def prepare_static_model_parameters(
         ),
         "CR_power_x": 16,
         "WC_Germ_Thr": 0.2,
-        "f_age": crop_para[34],
+        "KcDecline": crop_para[34],
         "crop_determinacy": crop_para[56],
     }
 

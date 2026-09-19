@@ -5,10 +5,16 @@ from pathlib import Path
 import numpy as np
 
 from aquacrop_pipeline.inputs import AquaCropInputPaths
+from aquacrop_pipeline.model_setup.soil_profile import calculate_sx_top_bottom
 from aquacrop_pipeline.model_setup.soil_profile import prepare_soil_profile
 
 
 class ModelSetupSoilProfileTest(unittest.TestCase):
+    def test_named_quarter_extraction_parameters_preserve_derived_values(self):
+        result = calculate_sx_top_bottom(SmaxTopQuarter=0.045, SmaxBotQuarter=0.011)
+
+        np.testing.assert_allclose(result, (0.050666666666666665, 0.005333333333333333))
+
     def test_prepares_soil_profile_from_polaris_layers_and_sol_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             input_root = Path(tmp)
@@ -35,7 +41,7 @@ class ModelSetupSoilProfileTest(unittest.TestCase):
                 clay_perc=[20.0] * 6,
                 silt_perc=[40.0] * 6,
                 RootMax=0.6,
-                sx_bot_q=0.30,
+                SmaxBotQuarter=0.30,
                 crop_para=crop_para,
                 input_paths=paths,
                 sol_cache={},
@@ -83,7 +89,7 @@ class ModelSetupSoilProfileTest(unittest.TestCase):
                 silt_perc=[40.0] * 5,
                 soil_depth_bounds=[(0, 0.05), (0.05, 0.15), (0.15, 0.3), (0.3, 0.6), (0.6, 1.0)],
                 RootMax=1.2,
-                sx_bot_q=0.30,
+                SmaxBotQuarter=0.30,
                 crop_para=crop_para,
                 input_paths=paths,
                 sol_cache={},

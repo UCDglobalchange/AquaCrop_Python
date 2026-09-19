@@ -34,7 +34,7 @@ def run(state, context, outputs=None):
             values["Compartment_WaterContent"],
             params["Soil_top_layer"],
             float(params["RootMin"]),
-            params["Aer"],
+            params["AnaeroPoint"],
         )
 
         dr = dr_rz
