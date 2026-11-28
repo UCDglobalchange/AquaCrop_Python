@@ -1,0 +1,39 @@
+pipeline_repo_root: /quobyte/emoniergrp/AquaCrop_Python
+repo_input: /quobyte/emoniergrp/AquaCrop_Python/INPUT
+
+working_root: /quobyte/emoniergrp/zxvv/aquacrop_runs
+
+climate:
+    base_dir: /quobyte/emoniergrp/GEOMIP/geomip_biascorrected_halfdegree
+    file_pattern: "{var}/{model}/{scenario}/{var}_qdm_{model}_{scenario}_05.nc"
+
+    variables: 
+        tmmn: {name : tasmin, kind : temperature}
+        tmmx: {name : tasmax, kind : temperature}
+        pr: {name : pr, kind : flux}
+        pet: {name : eto, kind : flux}
+
+region: 
+    bbox: {lat: [-90, 90], lon: [-180, 180]} #Global
+    shapefile: /quobyte/emoniergrp/shapefiles/....shp 
+    #Shapefile is inclusive with bounding box, meaning if bbox is smaller than shapefile it will be clipped
+
+soil:
+    dir: /quobyte/emoniergrp/AquaCrop/GGCMI_input/Soil_data
+    files: {sand: regridded_SAND_US.nc, silt: regridded_SILT_US.nc, clay: regridded_CLAY_US.nc}
+
+calendar:
+    planting: /quobyte/emoniergrp/AquaCrop/GGCMI_input/SAGE_Crop_Calendar/SAGE_PL_latlon.npy
+    harvest: /quobyte/emoniergrp/AquaCrop/GGCMI_input/SAGE_Crop_Calendar/SAGE_HD_latlon.npy
+
+co2_file:
+    historical: GlobalAverage.CO2
+    ssp245: SSP2_4.5.CO2
+    ssp585: SSP5_8.5.CO2
+    G6sulfur: SSP5_8.5.CO2
+
+sim_years:
+    historical: [1980, 2013]
+    ssp245: [2015, 2098]
+    ssp585: [2015, 2098]
+    G6sulfur: [2020, 2098]
