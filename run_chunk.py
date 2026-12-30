@@ -48,7 +48,7 @@ yield_output_directory.mkdir(parents = True, exist_ok = True)
 pipeline_paths = input_config.INPUT_PATHS
 crop_parameters = load_crop_parameters(pipeline_paths, crop_file_name = input_config.CROP_FILE_NAME)
 
-fertility_enabled = input_config.MANAGEMENT_CONFIG["fert_or_not"]
+fertility_enabled = False     # the fertilizer lookup needs county codes, not grid cells
 fertility_rates = load_fertility_rates(pipeline_paths) if fertility_enabled else None
 
 yield_tables = []

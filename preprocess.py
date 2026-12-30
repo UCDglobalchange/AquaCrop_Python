@@ -116,7 +116,7 @@ for file_suffix, variable_info in climate_config["variables"].items():
     years = np.unique(cells["time"].dt.year.values)
     n_years = len(years)
 
-    assert cells.sizes["time"] == num_years * 365, f"{file_suffix}: {num_years * 365} days were expected, but we got {cells.sizes['time']}"
+    assert cells.sizes["time"] == n_years * 365, f"{file_suffix}: {n_years * 365} days were expected, but we got {cells.sizes['time']}"
     assert np.isfinite(cells.values).all(), f"{file_suffix}: days remain that are NaN"
 
     if first_year is None:
@@ -124,14 +124,16 @@ for file_suffix, variable_info in climate_config["variables"].items():
 
     daily_vals = cells.values
     yearly_by_cell = daily_vals.reshape(n_years, 365, n_cells)
+    yearly_by_cell = np.pad(yearly_by_cell, ((0, 0), (0, 1), (0, 0)),
+                        mode="constant", constant_values=0)
 
-    if kind == "temperature" and np.nanmean(yearly_by_cell) > 100:
-        yearly_by_cell = yearly_by_cell - 273.15
+    if kind == "temperature":
+        yearly_by_cell = yearly_by_cell + 273.15
 
     for cell_num, loc_id in enumerate(location_ids):
         single_cell = yearly_by_cell[:, :, cell_num].astype(np.float32)
         np.save(climate_output_dir / f"{loc_id}_{file_suffix}.npy", single_cell)
-last_usable_year = first_year + num_years - 2
+last_usable_year = first_year + n_years - 2
 (working_dir / "climate_start_year.txt").write_text(str(first_year))
 print(f"Climate start year = {first_year}, end_year is {last_usable_year}")
 
@@ -157,7 +159,7 @@ soil_depths = None
 for texture, file in soil_files.items():
     soil_dataset = xr.open_dataset(soil_dir / file)
     soil_lat_name, soil_lon_name = get_coord_names(soil_dataset)
-    vals = soil_dataset[texture.upper()].sel(soil_lat_name = cell_latitude, soil_lon_name = cell_longitude, method = "nearest").values
+    vals = soil_dataset[texture.upper()].sel({soil_lat_name: cell_latitude, soil_lon_name: cell_longitude}, method = "nearest").values
     if np.nanmax(vals) <= 1.1:
         vals = vals * 100
     soil_percent[texture] = vals
