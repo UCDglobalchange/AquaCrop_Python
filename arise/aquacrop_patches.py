@@ -33,24 +33,24 @@ def finalize_and_save(state, context, outputs):
                               "soil_evaporation": 0.0, 
                               "irrigation": 0.0})
 
-        if values["growing_season"]:
-            season = season_totals[-1]
-            season["season_days"] += 1
+    if values["growing_season"]:
+        season = season_totals[-1]
+        season["season_days"] += 1
 
-            #Daily vals added up over the growing season
-            season["transpiration"] += float(values["Tr"])
-            season["soil_evaporation"] += float(values["EAct"])
-            season["transpiration_ratio"] += float(values["Tr_ratio"])
+        #Daily vals added up over the growing season
+        season["transpiration"] += float(values["Tr"])
+        season["soil_evaporation"] += float(values["EAct"])
+        season["transpiration_ratio"] += float(values["Tr_ratio"])
 
-            #Keep running total values 
-            season["biomass"] = float(values["B"]) / 100 #Convert to t/ha
-            season["harvest_index"] = float(values["harvest_index_adj"])
-            season["irrigation"] = float(values["IrrTot"])
-            season["pollination"] = today["pollination"]
-            season["max_canopy"] = max(season["max_canopy"], float(values["CCiActual"]))
-            season["canopy_at_harvest"] = 0.0 if values["crop_mature"] else float(values["CCiActual"])
+        #Keep running total values 
+        season["biomass"] = float(values["B"]) / 100 #Convert to t/ha
+        season["harvest_index"] = float(values["harvest_index_adj"])
+        season["irrigation"] = float(values["IrrTot"])
+        season["pollination"] = today["pollination"]
+        season["max_canopy"] = max(season["max_canopy"], float(values["CCiActual"]))
+        season["canopy_at_harvest"] = 0.0 if values["crop_mature"] else float(values["CCiActual"])
 
-        return result
+    return result
 
 step17_harvest_index.run = harvest_index_and_save
 finalize_day.run = finalize_and_save
