@@ -30,7 +30,6 @@ calendars:
     ggcmi: #GGCMI Phase 3
         rainfed: ggcmi-crop-calendar-phase3_2015soc_mai_noirr.nc
         irrigated: ggcmi-crop-calendar-phase3_2015soc_mai_firr.nc
-        season_extension: 1.0 #Potential for extended season under SAI
     sage:                          
         planting: SAGE_PL_latlon.npy
         harvest: SAGE_HD_latlon.npy
