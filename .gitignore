@@ -25,3 +25,6 @@ OUTPUT/*
 !OUTPUT/sensitivity/
 !OUTPUT/calibration/.gitkeep
 !OUTPUT/sensitivity/.gitkeep
+
+# Parameters that are not published 
+arise/parameters/sept2026.yaml

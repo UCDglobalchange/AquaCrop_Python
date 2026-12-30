@@ -1,0 +1,40 @@
+repo_root: /projectnb/pk-general/zxvv/AquaCrop_Python
+working_root: /projectnb/pk-general/zxvv/aquacrop_runs
+
+#pattern -> path to one climate file, names -> variable name used for each AquaCrop input
+climate:
+    cesm:
+        pattern: /projectnb/pk-general/zxvv/cesm_biascorrected_halfdegree/{scenario}/{member}/{var}_qdm_halfdegree.nc
+        names: {tmmn: tasmin, tmmx: tasmax, pr: pr, pet: eto}
+    agmerra:
+        pattern: /projectnb/pk-general/zxvv/agmerra/agmerra_halfdegree/{var}_05.nc
+        names: {tmmn: tmin, tmmx: tmax, pr: prate, pet: eto}
+        files: {eto: eto_agmerra_1980_2010} #file name when it is not the variable name
+
+scenarios:
+    agmerra: {source: agmerra, years: [1980, 2010]}
+    historical: {source: cesm, years: [1980, 2010]}
+    ssp245: {source: cesm, years: [2015, 2069]}
+    arise: {source: cesm, years: [2035, 2069]}
+
+spinup_years: 2 #Mialyk et al. 2022
+co2_file: SSP2_4.5_annual.CO2 #same CO2 in both scenarios, Clark et al. 2025
+
+inputs_dir: /projectnb/pk-general/zxvv/aquacrop_inputs
+
+soil: #HWSD (Wu 2025)
+    files: {sand: SAND_US_Regridded.nc, silt: SILT_US_Regridded.nc, clay: CLAY_US_Regridded.nc}
+    depths: [30, 100] #bottom of each layer in cm
+
+calendars:
+    ggcmi: #GGCMI Phase 3
+        rainfed: ggcmi-crop-calendar-phase3_2015soc_mai_noirr.nc
+        irrigated: ggcmi-crop-calendar-phase3_2015soc_mai_firr.nc
+        season_extension: 1.0 #Potential for extended season under SAI
+    sage:                          
+        planting: SAGE_PL_latlon.npy
+        harvest: SAGE_HD_latlon.npy
+
+maize_area: Manuscript/GGCMI_evaluation_input/MIRCA_Corn_Area_Growing_Season.nc  
+
+states_file: /projectnb/pk-general/zxvv/boundaries/cb_2025_us_state_500k.zip
