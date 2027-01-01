@@ -1,7 +1,7 @@
 import xarray as xr
 import numpy as np
 import pandas as pd
-import pathlib as Path
+from pathlib import Path
 import yaml 
 import argparse 
 
