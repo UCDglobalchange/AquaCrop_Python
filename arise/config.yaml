@@ -37,3 +37,4 @@ calendars:
 maize_area: Manuscript/GGCMI_evaluation_input/MIRCA_Corn_Area_Growing_Season.nc  
 
 states_file: /projectnb/pk-general/zxvv/boundaries/cb_2025_us_state_500k.zip
+counties_file: /projectnb/pk-general/zxvv/boundaries/cb_2025_us_county_500k.zip
